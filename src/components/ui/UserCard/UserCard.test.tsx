@@ -99,6 +99,7 @@ describe('UserCard', () => {
         items: [],
         searchQuery: '',
         selectedCategory: '',
+        offers: [],
       },
     };
 

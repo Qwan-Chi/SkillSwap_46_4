@@ -5,6 +5,7 @@ import { CatalogLoading, CatalogError, CatalogEmpty } from './components';
 import { useLoadCatalogData } from '@/services/hooks/useLoadCatalogData';
 import { useAppSelector } from '@/services/hooks';
 import type { Filters } from '@/utils/types';
+import type { SkillOffer } from '@/utils/types';
 
 export const CatalogPage = () => {
   const [filters, setFilters] = useState<Filters>({
@@ -15,6 +16,7 @@ export const CatalogPage = () => {
   });
 
   const { users, skills, cities, loading, error } = useAppSelector((state) => state.catalog);
+  const skillOffers = useAppSelector((state) => state.skills.offers);
   useLoadCatalogData();
 
   const getSkillNameById = (id: number): string => {
@@ -70,40 +72,65 @@ export const CatalogPage = () => {
         cities={cities.map((city) => city.name)}
         categories={skills}
       />
-      {filteredUsers.length === 0 ? (
-        <CatalogEmpty />
-      ) : (
-        <div>
-          {filteredUsers.map((user) => {
-            const cityName =
-              cities.find((city) => city.id === user.cityId)?.name ?? 'Неизвестный город';
+      <div style={{ flex: 1 }}>
+        {skillOffers.length > 0 && (
+          <div data-testid="new-skill-offers">
+            {skillOffers.map((offer: SkillOffer) => (
+              <div
+                key={offer.id}
+                style={{
+                  border: '1px solid var(--color-input-border)',
+                  borderRadius: '8px',
+                  padding: '16px',
+                  marginBottom: '12px',
+                  background: 'var(--color-surface)',
+                }}
+              >
+                <strong>{offer.title}</strong>
+                {offer.description && (
+                  <p style={{ margin: '8px 0 0', color: 'var(--color-text-secondary)' }}>
+                    {offer.description}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+        {filteredUsers.length === 0 ? (
+          <CatalogEmpty />
+        ) : (
+          <div>
+            {filteredUsers.map((user) => {
+              const cityName =
+                cities.find((city) => city.id === user.cityId)?.name ?? 'Неизвестный город';
 
-            const teachSkills = user.skillsTeach.map((skill) => ({
-              name: skill.customTitle,
-              category: 'other' as const,
-            }));
+              const teachSkills = user.skillsTeach.map((skill) => ({
+                name: skill.customTitle,
+                category: 'other' as const,
+              }));
 
-            const learnSkills = user.skillsLearn.map((id) => ({
-              name: getSkillNameById(id),
-              category: 'other' as const,
-            }));
+              const learnSkills = user.skillsLearn.map((id) => ({
+                name: getSkillNameById(id),
+                category: 'other' as const,
+              }));
 
-            return (
-              <UserCard
-                key={user.id}
-                id={user.id}
-                name={user.name}
-                avatar={user.userAvatar}
-                city={cityName}
-                birthday={user.birthday}
-                skillsTeach={teachSkills}
-                skillsLearn={learnSkills}
-                onDetailsClick={() => {}} // TODO: переход на страницу навыка
-              />
-            );
-          })}
-        </div>
-      )}
+              return (
+                <UserCard
+                  key={user.id}
+                  id={user.id}
+                  name={user.name}
+                  avatar={user.userAvatar}
+                  city={cityName}
+                  birthday={user.birthday}
+                  skillsTeach={teachSkills}
+                  skillsLearn={learnSkills}
+                  onDetailsClick={() => {}} // TODO: переход на страницу навыка
+                />
+              );
+            })}
+          </div>
+        )}
+      </div>
     </div>
   );
 };

@@ -1,16 +1,18 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import type { Skill } from '@/utils/types';
+import type { Skill, SkillOffer } from '@/utils/types';
 
 export interface SkillsState {
   items: Skill[];
   searchQuery: string;
   selectedCategory: string;
+  offers: SkillOffer[];
 }
 
 export const initialState: SkillsState = {
   items: [],
   searchQuery: '',
   selectedCategory: '',
+  offers: [],
 };
 
 export const skillsSlice = createSlice({
@@ -30,8 +32,12 @@ export const skillsSlice = createSlice({
       state.searchQuery = '';
       state.selectedCategory = '';
     },
+    addSkillOffer(state, action: PayloadAction<SkillOffer>) {
+      state.offers.unshift(action.payload);
+    },
   },
 });
 
-export const { setSkills, setSearchQuery, setSelectedCategory, resetFilters } = skillsSlice.actions;
+export const { setSkills, setSearchQuery, setSelectedCategory, resetFilters, addSkillOffer } =
+  skillsSlice.actions;
 export default skillsSlice.reducer;
