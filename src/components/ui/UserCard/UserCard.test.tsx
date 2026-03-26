@@ -101,6 +101,13 @@ describe('UserCard', () => {
         selectedCategory: '',
         offers: [],
       },
+      requests: {
+        requests: [],
+      },
+      profileSkills: {
+        items: [],
+        loaded: false,
+      },
     };
 
     mockedUseSelector.mockImplementation((selector: (state: RootState) => unknown) =>
