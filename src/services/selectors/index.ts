@@ -26,3 +26,5 @@ export const selectOutgoingRequests =
     state.requests.requests
       .filter((req) => req.fromUserId === userId)
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
+export const selectSelectedCategory = (state: RootState): string => state.skills.selectedCategory;

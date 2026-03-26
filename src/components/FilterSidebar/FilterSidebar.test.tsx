@@ -1,8 +1,8 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FilterSidebar } from './FilterSidebar';
-import type { Skill } from '@/utils/types';
+import type { SkillCategory } from '@/utils/types';
 
 jest.mock('@/components/ui', () => ({
   RadioGroup: ({
@@ -46,7 +46,7 @@ jest.mock('@/components/ui', () => ({
     onToggleCategoryCheckbox,
     onToggleSubcategory,
   }: {
-    category: Skill;
+    category: SkillCategory;
     expanded: boolean;
     checkedSubcategories: number[];
     onToggleExpand: (categoryId: number) => void;
@@ -75,11 +75,12 @@ jest.mock('@/components/ui', () => ({
 }));
 
 describe('FilterSidebar', () => {
-  const categories: Skill[] = [
+  const categories: SkillCategory[] = [
     {
       id: 1,
       title: 'Иностранные языки',
       icon: 'languages',
+      slug: 'languages',
       subcategories: [
         { id: 101, title: 'Английский' },
         { id: 102, title: 'Немецкий' },
@@ -89,6 +90,7 @@ describe('FilterSidebar', () => {
       id: 2,
       title: 'Бизнес',
       icon: 'business',
+      slug: 'business',
       subcategories: [{ id: 201, title: 'Маркетинг' }],
     },
   ];
@@ -268,5 +270,48 @@ describe('FilterSidebar', () => {
     await user.click(screen.getByRole('button', { name: /Все категории/i }));
 
     expect(screen.getAllByText('expanded')).toHaveLength(2);
+  });
+
+  it('renders category radio group when onCategoryChange is provided', () => {
+    const onCategoryChange = jest.fn();
+    setup({ selectedCategory: '', onCategoryChange });
+
+    expect(screen.getByTestId('radio-group-category')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Иностранные языки' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Бизнес' })).toBeInTheDocument();
+  });
+
+  it('does not render category radio group when onCategoryChange is not provided', () => {
+    setup();
+
+    expect(screen.queryByTestId('radio-group-category')).not.toBeInTheDocument();
+  });
+
+  it('displays the selected category in the radio group', () => {
+    const onCategoryChange = jest.fn();
+    setup({ selectedCategory: 'business', onCategoryChange });
+
+    expect(screen.getByTestId('radio-group-category')).toHaveTextContent('current: business');
+  });
+
+  it('calls onCategoryChange with slug when a category is selected', async () => {
+    const user = userEvent.setup();
+    const onCategoryChange = jest.fn();
+    setup({ selectedCategory: '', onCategoryChange });
+
+    await user.click(screen.getByRole('button', { name: 'Бизнес' }));
+
+    expect(onCategoryChange).toHaveBeenCalledWith('business');
+  });
+
+  it('calls onCategoryChange with empty string when "Все категории" is selected', async () => {
+    const user = userEvent.setup();
+    const onCategoryChange = jest.fn();
+    setup({ selectedCategory: 'business', onCategoryChange });
+
+    const categoryGroup = screen.getByTestId('radio-group-category');
+    await user.click(within(categoryGroup).getByRole('button', { name: 'Все категории' }));
+
+    expect(onCategoryChange).toHaveBeenCalledWith('');
   });
 });

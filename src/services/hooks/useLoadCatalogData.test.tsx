@@ -16,6 +16,7 @@ const mockSkill: SkillCategory = {
   id: 1,
   title: 'Programming',
   icon: 'code',
+  slug: 'other',
   subcategories: mockSubcategories,
 };
 

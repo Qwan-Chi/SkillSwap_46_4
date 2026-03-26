@@ -1,9 +1,11 @@
 import { useState, useMemo } from 'react';
 import { FilterSidebar } from '@/components/FilterSidebar';
-import { UserCard } from '@/components/user-card';
+import { UserCard } from '@/components/ui';
 import { CatalogLoading, CatalogError, CatalogEmpty } from './components';
 import { useLoadCatalogData } from '@/services/hooks/useLoadCatalogData';
-import { useAppSelector } from '@/services/hooks';
+import { useAppDispatch, useAppSelector } from '@/services/hooks';
+import { setSelectedCategory } from '@/services/slices/skillsSlice';
+import { selectSelectedCategory } from '@/services/selectors';
 import type { Filters } from '@/utils/types';
 
 export const CatalogPage = () => {
@@ -14,7 +16,9 @@ export const CatalogPage = () => {
     city: [],
   });
 
+  const dispatch = useAppDispatch();
   const { users, skills, cities, loading, error } = useAppSelector((state) => state.catalog);
+  const selectedCategory = useAppSelector(selectSelectedCategory);
   useLoadCatalogData();
 
   const getSkillNameById = (id: number): string => {
@@ -27,6 +31,16 @@ export const CatalogPage = () => {
 
   const filteredUsers = useMemo(() => {
     return users.filter((user) => {
+      if (selectedCategory) {
+        const category = skills.find((cat) => cat.slug === selectedCategory);
+        if (category) {
+          const subIds = new Set(category.subcategories.map((s) => s.id));
+          const hasCategory =
+            user.skillsTeach.some((skill) => subIds.has(skill.subcategoryId)) ||
+            user.skillsLearn.some((id) => subIds.has(id));
+          if (!hasCategory) return false;
+        }
+      }
       if (filters.gender) {
         const genderMap = {
           Мужской: 'male',
@@ -52,7 +66,7 @@ export const CatalogPage = () => {
       }
       return true;
     });
-  }, [users, filters, cities, skills]);
+  }, [users, filters, cities, skills, selectedCategory]);
 
   if (loading) {
     return <CatalogLoading />;
@@ -69,6 +83,8 @@ export const CatalogPage = () => {
         onChange={(newFilters) => setFilters((prev) => ({ ...prev, ...newFilters }))}
         cities={cities.map((city) => city.name)}
         categories={skills}
+        selectedCategory={selectedCategory}
+        onCategoryChange={(slug) => dispatch(setSelectedCategory(slug))}
       />
       {filteredUsers.length === 0 ? (
         <CatalogEmpty />

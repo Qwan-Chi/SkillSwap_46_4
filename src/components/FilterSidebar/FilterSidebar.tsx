@@ -1,21 +1,22 @@
 import { useState } from 'react';
-import { RadioGroup, CheckboxButton, SkillCategory } from '@/components/ui';
+import { RadioGroup, CheckboxButton, SkillCategory as SkillCategoryTree } from '@/components/ui';
 import styles from './FilterSidebar.module.scss';
 
 import ChevronDown from '@/assets/icons/chevron-down.svg?react';
 import ChevronUp from '@/assets/icons/chevron-up.svg?react';
 
-import type { Skill, Filters } from '@/utils/types';
+import type { SkillCategory, Filters } from '@/utils/types';
 
 export interface FilterSidebarProps {
   filters: Filters;
   onChange: (newFilters: Partial<Filters>) => void;
   cities?: string[];
-  categories?: Skill[];
+  categories?: SkillCategory[];
+  selectedCategory?: string;
+  onCategoryChange?: (slug: string) => void;
 }
 
-// Хук для управления раскрытием категорий (без эффекта)
-const useExpandedCategories = (categories: Skill[]) => {
+const useExpandedCategories = (categories: SkillCategory[]) => {
   const [expanded, setExpanded] = useState<Record<number, boolean>>({});
 
   const toggleExpand = (categoryId: number) => {
@@ -44,6 +45,8 @@ export const FilterSidebar = ({
   onChange,
   cities = [],
   categories = [],
+  selectedCategory = '',
+  onCategoryChange,
 }: FilterSidebarProps) => {
   const { expanded, toggleExpand, toggleAll, isAnyExpanded } = useExpandedCategories(categories);
 
@@ -120,13 +123,29 @@ export const FilterSidebar = ({
         onChange={handleModeChange}
       />
 
+      {categories.length > 0 && onCategoryChange && (
+        <div className={styles.filterGroup}>
+          <h3 className={styles.groupTitle}>Категория</h3>
+          <RadioGroup
+            legend=""
+            name="category"
+            items={[
+              { label: 'Все категории', value: '' },
+              ...categories.map((cat) => ({ label: cat.title, value: cat.slug })),
+            ]}
+            value={selectedCategory}
+            onChange={onCategoryChange}
+          />
+        </div>
+      )}
+
       {/* Навыки */}
       {categories.length > 0 && (
         <div className={styles.filterGroup}>
           <h3 className={styles.groupTitle}>Навыки</h3>
           <div className={styles.categoryTree}>
             {categories.map((category) => (
-              <SkillCategory
+              <SkillCategoryTree
                 key={category.id}
                 category={category}
                 expanded={expanded[category.id] || false}
