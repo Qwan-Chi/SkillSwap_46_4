@@ -12,7 +12,7 @@ import skillsReducer from '@/services/slices/skillsSlice';
 import { getCities, getSkills, getUsers } from '@/utils/api';
 import type { City, SkillCategory, UserDb } from '@/utils/types';
 
-import CatalogPage from 'c:/Users/sonny/SkillSwap_46_4/src/pages/catalog-page/catalog-page';
+import CatalogPage from './catalog-page';
 
 jest.mock('@/utils/api', () => ({
   getSkills: jest.fn(),

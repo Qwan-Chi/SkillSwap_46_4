@@ -20,5 +20,5 @@
       "@/*": ["src/*"]
     }
   },
-  "include": ["src", "d:/stellar-burgers/MultiSelectInputUI.tsx", "d:/stellar-burgers/MultiSelectInput"]
+  "include": ["src"]
 }
